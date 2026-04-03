@@ -1,0 +1,316 @@
+# Nova — Complete Local Setup Guide
+# Run every command exactly as shown, in order.
+# Estimated total time: 20–40 minutes (mostly downloads)
+
+# ════════════════════════════════════════════════════════
+# STEP 0 — CHECK YOUR SYSTEM
+# ════════════════════════════════════════════════════════
+
+# Check RAM (you need at least 8GB free)
+# Windows:  Task Manager → Performance → Memory
+# Mac:      Apple menu → About This Mac → Memory
+# Linux:    free -h
+
+# Check available disk space (you need ~10GB free)
+# Windows:  This PC → C: drive
+# Mac/Linux: df -h ~
+
+# Check Python version (need 3.10 or higher)
+python --version
+# or
+python3 --version
+
+# Check Node.js (need 18 or higher)
+node --version
+
+# If Python not installed: https://python.org/downloads
+# If Node not installed:   https://nodejs.org (download LTS)
+
+
+# ════════════════════════════════════════════════════════
+# STEP 1 — INSTALL OLLAMA
+# ════════════════════════════════════════════════════════
+
+# --- macOS ---
+# Open Terminal and run:
+curl -fsSL https://ollama.com/install.sh | sh
+# OR download the app from: https://ollama.com/download/mac
+
+# --- Windows ---
+# Download installer from: https://ollama.com/download/windows
+# Run the .exe, click Next → Install
+# After install, Ollama runs in the system tray (bottom-right)
+
+# --- Linux (Ubuntu/Debian) ---
+curl -fsSL https://ollama.com/install.sh | sh
+
+# VERIFY Ollama installed correctly:
+ollama --version
+# Should print something like: ollama version 0.3.x
+
+
+# ════════════════════════════════════════════════════════
+# STEP 2 — START OLLAMA + DOWNLOAD A MODEL
+# ════════════════════════════════════════════════════════
+
+# First, start the Ollama server
+# Open a NEW terminal window and run:
+ollama serve
+# Keep this terminal open the entire time you use Nova
+# You should see: "Listening on 127.0.0.1:11434"
+
+# Now, in ANOTHER terminal, download a model.
+# Pick ONE based on your RAM:
+
+# If you have 8GB RAM  → use phi3 (fast, small, good enough)
+ollama pull phi3
+
+# If you have 12GB RAM → use mistral (recommended, better quality)
+ollama pull mistral
+
+# If you have 16GB+ RAM → use llama3 (best quality)
+ollama pull llama3
+
+# Download will take 5–15 minutes depending on internet speed.
+# phi3   = ~2.3GB download
+# mistral = ~4.1GB download
+# llama3  = ~4.7GB download
+
+# TEST that the model works (optional but recommended):
+ollama run phi3
+# Type: "hello" and press Enter
+# You should get a reply. Type /bye to exit.
+
+
+
+# ════════════════════════════════════════════════════════
+# STEP 3 — MONGODB (CLOUD — ALREADY CONFIGURED)
+# ════════════════════════════════════════════════════════
+
+# You are using MongoDB Atlas (cloud). No local install needed!
+# Connection is already hardcoded in backend/database.py
+
+# Your Atlas cluster: arshbir.9pulohe.mongodb.net
+# Database: nova_db  (created automatically on first write)
+
+# ⚠️  ONE THING YOU MUST DO — whitelist your IP in Atlas:
+# 1. Go to https://cloud.mongodb.com and login
+# 2. Select your project → click "Network Access" in the left sidebar
+# 3. Click "Add IP Address"
+# 4. Click "Allow Access from Anywhere" → Confirm
+#    (This lets your laptop connect to Atlas from any network)
+
+# Also install the DNS resolver needed for +srv connections:
+pip install dnspython
+
+# That's it for MongoDB. Skip to Step 4.
+
+
+# ════════════════════════════════════════════════════════
+# STEP 4 — SET UP THE BACKEND (Python/FastAPI)
+# ════════════════════════════════════════════════════════
+
+# Navigate to the nova/backend folder
+cd nova/backend
+
+# Create a Python virtual environment (keeps packages isolated)
+python -m venv venv
+
+# Activate it:
+# macOS/Linux:
+source venv/bin/activate
+
+# Windows (Command Prompt):
+venv\Scripts\activate.bat
+
+# Windows (PowerShell):
+venv\Scripts\Activate.ps1
+# If PowerShell blocks this, run first:
+# Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# Your terminal prompt should now show (venv) at the start
+# Example: (venv) C:\Users\You\nova\backend>
+
+# Install Python packages (this takes 5-10 minutes):
+pip install fastapi==0.111.0
+pip install uvicorn[standard]==0.30.1
+pip install python-multipart==0.0.9
+pip install motor==3.4.0
+pip install pymongo==4.7.2
+pip install httpx==0.27.0
+pip install python-dotenv==1.0.1
+pip install pydantic==2.7.1
+
+# Install spaCy (NER):
+pip install spacy==3.7.4
+python -m spacy download en_core_web_sm
+
+# Install transformers for emotion detection:
+# NOTE: torch is large (~700MB). CPU version is enough.
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install transformers==4.41.2
+
+# Create your .env file:
+# macOS/Linux:
+cp ../.env.example .env
+
+# Windows:
+copy ..\.env.example .env
+
+# Open .env in any text editor and set your model:
+# If you downloaded phi3:    OLLAMA_MODEL=phi3
+# If you downloaded mistral: OLLAMA_MODEL=mistral
+# If you downloaded llama3:  OLLAMA_MODEL=llama3
+
+# Verify everything is connected:
+python ../setup_ollama.py --model phi3
+# (replace phi3 with whichever model you pulled)
+# Should show 3 green checkmarks
+
+# START THE BACKEND:
+uvicorn main:app --reload --port 8000
+
+# You should see:
+# INFO:     Uvicorn running on http://127.0.0.1:8000
+# INFO:     Application startup complete.
+
+# Keep this terminal open.
+# Visit http://localhost:8000/docs to see the API — if it loads, backend works!
+
+
+# ════════════════════════════════════════════════════════
+# STEP 5 — SET UP THE FRONTEND (React)
+# ════════════════════════════════════════════════════════
+
+# Open a NEW terminal window (keep backend running)
+
+# Navigate to frontend folder
+cd nova/frontend
+
+# Install Node packages:
+npm install
+
+# Start the frontend dev server:
+npm run dev
+
+# You should see:
+#   VITE v5.x  ready in 500ms
+#   ➜  Local:   http://localhost:3000/
+
+# Open your browser and go to: http://localhost:3000
+# Nova should load!
+
+
+# ════════════════════════════════════════════════════════
+# STEP 6 — TEST THAT EVERYTHING WORKS
+# ════════════════════════════════════════════════════════
+
+# You should now have 3 terminal windows open:
+# Terminal 1: ollama serve          (Ollama LLM server)
+# Terminal 2: uvicorn main:app ...  (FastAPI backend)
+# Terminal 3: npm run dev           (React frontend)
+
+# Quick checklist:
+# [ ] http://localhost:11434        → should show "Ollama is running"
+# [ ] http://localhost:8000/health  → should show {"status":"ok"}
+# [ ] http://localhost:8000/docs    → FastAPI docs page
+# [ ] http://localhost:3000         → Nova landing page
+
+# Send a test message in the chat.
+# First response may take 30-60 seconds — the emotion model
+# downloads on first use (~300MB). After that it's fast.
+
+
+# ════════════════════════════════════════════════════════
+# TROUBLESHOOTING
+# ════════════════════════════════════════════════════════
+
+# PROBLEM: "ollama: command not found"
+# SOLUTION: Restart your terminal after installing Ollama.
+#           On Windows, restart Command Prompt/PowerShell.
+
+# PROBLEM: "Connection refused" on port 11434
+# SOLUTION: Make sure "ollama serve" is running in a terminal.
+#           On Windows, check the system tray for the Ollama icon.
+
+# PROBLEM: "ModuleNotFoundError: No module named 'fastapi'"
+# SOLUTION: Make sure your venv is activated — you should see (venv)
+#           in your terminal prompt. If not, re-run:
+#           source venv/bin/activate  (Mac/Linux)
+#           venv\Scripts\activate.bat  (Windows)
+
+# PROBLEM: "pymongo.errors.ServerSelectionTimeoutError"
+# SOLUTION: MongoDB is not running.
+#           Mac:   brew services start mongodb-community
+#           Linux: sudo systemctl start mongod
+#           Windows: net start MongoDB  (in admin Command Prompt)
+
+# PROBLEM: First chat message takes too long / times out
+# SOLUTION: Normal on first run — emotion model is downloading.
+#           Wait 2-3 minutes. Check terminal for download progress.
+#           If it keeps timing out, the model might be too big.
+#           Edit backend/.env: change OLLAMA_MODEL=phi3 (smallest)
+
+# PROBLEM: "CUDA / GPU" errors from torch
+# SOLUTION: You installed the GPU version of torch by mistake.
+#           Run: pip uninstall torch
+#           Then: pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+# PROBLEM: "EADDRINUSE: port 3000 already in use"
+# SOLUTION: Something else is using port 3000.
+#           Run: npm run dev -- --port 3001
+#           Then visit: http://localhost:3001
+
+# PROBLEM: Nova chat says "Mock mode — backend offline"
+# SOLUTION: Frontend can't reach backend. Check:
+#           1. Is uvicorn running? (Terminal 2)
+#           2. Is it on port 8000?
+#           3. Any error messages in the backend terminal?
+
+# PROBLEM: torch install is very slow or fails
+# SOLUTION: Try installing without the index-url first:
+#           pip install torch
+#           This gets the full package which also works.
+
+
+# ════════════════════════════════════════════════════════
+# QUICK RESTART (after first setup)
+# ════════════════════════════════════════════════════════
+
+# Every time you want to run Nova again, open 3 terminals:
+
+# Terminal 1:
+ollama serve
+
+# Terminal 2:
+cd nova/backend
+source venv/bin/activate    # Windows: venv\Scripts\activate.bat
+uvicorn main:app --reload --port 8000
+
+# Terminal 3:
+cd nova/frontend
+npm run dev
+
+# Then open: http://localhost:3000
+
+
+# ════════════════════════════════════════════════════════
+# VOICE INPUT SETUP (optional, for demo)
+# ════════════════════════════════════════════════════════
+
+# Install ffmpeg (required for Whisper):
+# macOS:
+brew install ffmpeg
+
+# Ubuntu:
+sudo apt install ffmpeg
+
+# Windows:
+# Download from https://ffmpeg.org/download.html
+# Extract and add to PATH
+
+# Then install Whisper (in your backend venv):
+pip install openai-whisper
+
+# That's it — voice button in the chat will now work.
+# Uses the "tiny" model (~39MB), downloads automatically on first use.

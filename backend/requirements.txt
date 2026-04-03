@@ -1,0 +1,30 @@
+# ── Web framework ──────────────────────────────────────────
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+python-multipart==0.0.9      # for file uploads (voice)
+
+# ── Database ────────────────────────────────────────────────
+motor==3.4.0                 # async MongoDB driver
+pymongo==4.7.2
+
+# ── HTTP client (Ollama calls) ──────────────────────────────
+httpx==0.27.0
+
+# ── ML — NER ───────────────────────────────────────────────
+spacy==3.7.4
+# After pip install, run: python -m spacy download en_core_web_sm
+
+# ── ML — Emotion detection ─────────────────────────────────
+transformers==4.41.2
+torch==2.3.0                 # CPU version is fine; ~700MB
+# For CPU-only torch (smaller download):
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+# ── ML — Voice transcription (optional) ────────────────────
+# openai-whisper==20231117   # uncomment if you want voice input
+# ffmpeg must be installed: sudo apt install ffmpeg
+
+# ── Utilities ───────────────────────────────────────────────
+python-dotenv==1.0.1
+pydantic==2.7.1
+dnspython==2.6.1
