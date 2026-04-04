@@ -1,212 +1,134 @@
-# Nova 🤍
+# Nova 🌿 — AI Companion for Emotional Support & Trauma Intelligence
 
-> An AI companion for emotional support — with smart reporting for police and therapists.
+> *A safe, private space to talk. A smart tool to help those who protect you.*
+
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat&logo=mongodb&logoColor=white)](https://mongodb.com)
+[![Ollama](https://img.shields.io/badge/LLM-Ollama%20%2F%20phi3-black?style=flat)](https://ollama.com)
+
+---
+
+## What is Nova?
+
+Nova is an AI-powered emotional support platform designed for **trauma survivors, assault victims, students under stress, and anyone who needs a safe space to talk**.
+
+Most victims of trauma — especially sexual assault, workplace harassment, or abuse — never report their experience. The reasons are universal: fear of not being believed, not knowing what evidence matters, and not having access to professional support at the moment they need it most.
+
+**Nova bridges that gap.**
+
+It listens. It understands. And in the background — with the user's full consent — it quietly builds a structured intelligence report that can be shared with **police or a therapist**, containing exactly the information professionals need to take action.
+
+---
+
+## The Problem We're Solving
+
+| Without Nova | With Nova |
+|---|---|
+| Victim recalls events alone, forgets critical details | Conversation is preserved, timestamped, searchable |
+| Police don't know what evidence to look for | Auto-generated clues: CCTV locations, forensic advice, witness suggestions |
+| Therapist starts from scratch every session | Structured emotional arc and clinical notes ready before the first session |
+| Victim fears not being believed | Nova validates immediately — "you are believed" |
+| Evidence degrades over time | Key phrases, entities, and clues captured at the moment of disclosure |
+
+---
+
+## How It Works
+
+```
+User types (or speaks) → Nova responds with empathy
+         ↓
+   In the background:
+   ├── HuggingFace emotion model  → detects fear, anxiety, sadness, anger in real-time
+   ├── spaCy NER                  → extracts locations, people, times, organizations
+   └── Rule-based clue engine     → generates police/therapist actionable suggestions
+         ↓
+   Everything stored in MongoDB Atlas
+         ↓
+   User clicks "View Report" → full intelligence dashboard generated
+   User clicks "Share"       → 24-hour secure read-only link created
+```
+
+---
+
+## Key Features
+
+### 💬 Trauma-Informed Chat
+- Powered by a **local LLM via Ollama** (phi3, Mistral, LLaMA3) — no data sent to third parties
+- Personality: casual, warm, supportive friend — not clinical
+- Asks one question at a time, never rushes the user
+- Voice input via Whisper (optional)
+
+### 🧠 Live Emotion Detection
+- Uses `j-hartmann/emotion-english-distilroberta-base` (HuggingFace, ~300MB, CPU)
+- Detects 7 emotions: joy, sadness, fear, anger, disgust, surprise, anxiety
+- Animated emotion orb updates in real-time as conversation progresses
+
+### 📍 Named Entity Recognition
+- spaCy `en_core_web_sm` extracts: locations, people, times, organizations, facilities
+- Entities displayed inline in chat and aggregated in the report
+
+### 🚔 Police Intelligence Report
+- **Highlighted phrases** — evidence-relevant words colour-coded by category
+- **Actionable clues** — CCTV suggestions, forensic advice, witness identification, digital evidence preservation
+- **Priority levels** — HIGH / MEDIUM / LOW for each clue
+- Rule-based engine: 25+ keyword patterns covering assault, location, digital evidence, threats
+
+### 🧬 Therapist Clinical Notes
+- Auto-generated from emotion arc across the session
+- Categories: Emotional state, Trauma indicators, Disclosure barriers, Safety assessment, Follow-up actions
+- Content-aware: detects school abuse, sexual trauma, self-blame patterns
+
+### 🔗 Secure Share Links
+- One-click generation of a 24-hour read-only link
+- User controls what is shared (police section / therapist section / both)
+- Token stored in MongoDB, expires automatically
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 18 + Vite, Manrope + Public Sans fonts |
+| **Backend** | FastAPI (Python 3.11), async with Motor |
+| **Database** | MongoDB Atlas (cloud, free tier) |
+| **LLM** | Ollama — phi3 / Mistral / LLaMA3 (runs locally) |
+| **Emotion Detection** | HuggingFace `distilroberta-base` (CPU, ~300MB) |
+| **NER** | spaCy `en_core_web_sm` (12MB) |
+| **Voice** | OpenAI Whisper `tiny` (39MB, optional) |
+| **Containerisation** | Docker + Docker Compose |
 
 ---
 
 ## Architecture
 
 ```
-React (Vite)  ←→  FastAPI  ←→  MongoDB
-                      ↓
-                   Ollama (local LLM)
-                   spaCy  (NER)
-                   HuggingFace (emotion)
-                   Whisper (voice, optional)
-```
-
----
-
-## Prerequisites
-
-| Tool | Install |
-|------|---------|
-| Node 20+ | https://nodejs.org |
-| Python 3.11+ | https://python.org |
-| MongoDB 7 | https://www.mongodb.com/try/download/community |
-| Ollama | https://ollama.com |
-| Docker (optional) | https://docker.com |
-
-**RAM requirement:** ~12GB free
-- Ollama model (Mistral 7B): ~5GB
-- HuggingFace emotion model: ~300MB
-- spaCy sm model: ~12MB
-- MongoDB + FastAPI: ~200MB
-- React dev server: ~150MB
-
----
-
-## Option A — Run with Docker (easiest)
-
-```bash
-# 1. Start Ollama on your HOST machine (not inside Docker)
-ollama serve
-ollama pull mistral          # or: ollama pull llama3
-
-# 2. Clone and start everything
-git clone <repo>
-cd nova
-docker-compose up --build
-
-# 3. Open
-#    Frontend  →  http://localhost:3000
-#    API docs  →  http://localhost:8000/docs
-```
-
----
-
-## Option B — Run locally without Docker
-
-### 1. Start MongoDB
-
-```bash
-# macOS (Homebrew)
-brew services start mongodb-community
-
-# Ubuntu/Debian
-sudo systemctl start mongod
-
-# Windows
-net start MongoDB
-```
-
-### 2. Start Ollama
-
-```bash
-ollama serve                  # keep this running in a terminal
-ollama pull mistral           # first-time download ~4GB
-```
-
-**Model options by RAM:**
-| Model | RAM needed | Speed |
-|-------|-----------|-------|
-| `tinyllama` | ~1GB | Very fast |
-| `phi3` | ~2GB | Fast |
-| `mistral` | ~5GB | Good quality ← recommended |
-| `llama3` | ~6GB | Best quality |
-
-### 3. Backend
-
-```bash
-cd nova/backend
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate       # Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Download spaCy model
-python -m spacy download en_core_web_sm
-
-# Copy and edit env file
-cp ../.env.example .env
-# Edit .env: set OLLAMA_MODEL=mistral (or your chosen model)
-
-# Verify Ollama is working
-python ../setup_ollama.py --model mistral
-
-# Start the API
-uvicorn main:app --reload --port 8000
-```
-
-The first request will download the HuggingFace emotion model (~300MB) automatically.
-
-### 4. Frontend
-
-```bash
-cd nova/frontend
-
-npm install
-npm run dev
-```
-
-Open http://localhost:3000
-
----
-
-## Voice Input (optional)
-
-Voice-to-text uses OpenAI Whisper (runs fully locally):
-
-```bash
-# Install system dependency
-# macOS:  brew install ffmpeg
-# Ubuntu: sudo apt install ffmpeg
-# Windows: https://ffmpeg.org/download.html
-
-# Install whisper
-pip install openai-whisper
-
-# Uncomment in requirements.txt:
-# openai-whisper==20231117
-```
-
-Whisper `tiny` model (~39MB) is used by default — fast, good enough for short voice messages.
-
----
-
-## API Reference
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/sessions` | Create a new session |
-| GET | `/sessions` | List all sessions |
-| GET | `/sessions/{id}` | Get session + messages |
-| DELETE | `/sessions/{id}` | Delete session |
-| POST | `/chat` | Send message, get Nova reply + analysis |
-| POST | `/transcribe` | Upload audio, get text |
-| GET | `/report/{session_id}` | Get full structured report |
-| POST | `/report/{session_id}/share` | Generate 24h share link |
-| GET | `/report/share/{token}` | View shared report |
-| GET | `/admin/stats` | App-wide statistics |
-| GET | `/health` | Health check |
-
-Full interactive docs: http://localhost:8000/docs
-
----
-
-## Data Structure
-
-```json
-// Message stored in MongoDB
-{
-  "_id": "ObjectId",
-  "session_id": "string",
-  "role": "user | nova",
-  "text": "I was near the bank when...",
-  "ts": "2026-04-01T21:00:00Z",
-  "emotion": {
-    "label": "fear",
-    "score": 0.87
-  },
-  "entities": [
-    { "text": "HDFC Bank", "type": "ORGANIZATION" },
-    { "text": "MG Road",   "type": "LOCATION" }
-  ],
-  "clues": [
-    {
-      "type": "EVIDENCE",
-      "detail": "Banks have mandatory CCTV. Request footage for Tuesday night 9–11 PM.",
-      "priority": "HIGH"
-    }
-  ]
-}
-```
-
----
-
-## Choosing your LLM
-
-Edit `backend/.env`:
-
-```env
-OLLAMA_MODEL=mistral       # 7B — best balance
-OLLAMA_MODEL=llama3        # 8B — better reasoning
-OLLAMA_MODEL=phi3          # 3.8B — low RAM
-OLLAMA_MODEL=tinyllama     # 1.1B — fastest, weakest
-OLLAMA_MODEL=gemma2        # 9B — needs more RAM
+┌─────────────────────────────────────────────────────┐
+│                   React Frontend                     │
+│  Landing → Chat → Report → Sessions (Admin)         │
+│  Emotion orb · NER sidebar · Highlighted phrases    │
+└────────────────────┬────────────────────────────────┘
+                     │ HTTP / REST
+┌────────────────────▼────────────────────────────────┐
+│                  FastAPI Backend                     │
+│  /chat · /sessions · /report · /transcribe          │
+│  /report/{id}/share · /admin/stats                  │
+└──────┬──────────────┬──────────────┬────────────────┘
+       │              │              │
+  ┌────▼────┐   ┌─────▼─────┐  ┌───▼──────────┐
+  │  Ollama  │   │ HuggingFace│  │    spaCy     │
+  │  (LLM)  │   │  Emotion   │  │     NER      │
+  │  local  │   │   Model    │  │   + Clues    │
+  └─────────┘   └───────────┘  └──────────────┘
+                     │
+         ┌───────────▼────────────┐
+         │     MongoDB Atlas      │
+         │  nova_sessions         │
+         │  nova_messages         │
+         │  nova_reports          │
+         └────────────────────────┘
 ```
 
 ---
@@ -215,55 +137,132 @@ OLLAMA_MODEL=gemma2        # 9B — needs more RAM
 
 ```
 nova/
+├── backend/
+│   ├── main.py                  # FastAPI app + CORS
+│   ├── database.py              # MongoDB Atlas connection
+│   ├── routers/
+│   │   ├── chat.py              # POST /chat + POST /transcribe
+│   │   ├── sessions.py          # CRUD /sessions
+│   │   ├── report.py            # GET /report + share links
+│   │   └── admin.py             # GET /admin/stats
+│   ├── services/
+│   │   ├── llm.py               # Ollama client
+│   │   ├── emotion.py           # HuggingFace emotion
+│   │   ├── ner.py               # spaCy NER
+│   │   └── clues.py             # Rule-based clue engine (25+ patterns)
+│   └── requirements.txt
+│
 ├── frontend/
 │   ├── src/
-│   │   ├── App.jsx              # Router
+│   │   ├── App.jsx
 │   │   ├── pages/
-│   │   │   ├── Landing.jsx      # Home page
-│   │   │   ├── Chat.jsx         # Main chat UI
+│   │   │   ├── Landing.jsx      # Hero + animations + bento grid
+│   │   │   ├── Chat.jsx         # 3-column layout, live analysis
 │   │   │   ├── Report.jsx       # Intelligence dashboard
 │   │   │   └── Admin.jsx        # Session history
 │   │   ├── components/
 │   │   │   ├── Navbar.jsx
-│   │   │   └── EmotionOrb.jsx   # Animated emotion indicator
-│   │   └── utils/
-│   │       └── api.js           # All API calls
-│   ├── index.html
-│   ├── vite.config.js
+│   │   │   └── EmotionOrb.jsx
+│   │   └── utils/api.js
 │   └── package.json
 │
-├── backend/
-│   ├── main.py                  # FastAPI app + CORS
-│   ├── database.py              # MongoDB connection
-│   ├── routers/
-│   │   ├── chat.py              # /chat + /transcribe
-│   │   ├── sessions.py          # /sessions CRUD
-│   │   ├── report.py            # /report + share links
-│   │   └── admin.py             # /admin/stats
-│   ├── services/
-│   │   ├── llm.py               # Ollama client + parser
-│   │   ├── emotion.py           # HuggingFace emotion
-│   │   └── ner.py               # spaCy NER
-│   ├── requirements.txt
-│   └── Dockerfile
-│
 ├── docker-compose.yml
-├── setup_ollama.py              # Verify Ollama setup
+├── setup_ollama.py
 └── .env.example
 ```
 
 ---
 
-## Hackathon Demo Script (2 minutes)
+## Getting Started
 
-1. Open http://localhost:3000 → Landing page
-2. Click "Start talking"
-3. Type: *"I was walking near the HDFC Bank on MG Road on Tuesday night and someone followed me. I'm really scared."*
-4. Watch: emotion orb shifts to **Fear**, NER tags appear in the sidebar (ORGANIZATION, LOCATION, TIME)
-5. Nova responds warmly, asks one follow-up question
-6. Click **"View Report"**
-7. Show: animated emotion timeline, evidence clues (CCTV, witnesses), therapist notes
-8. Click **"Share link"** → copy the 24h read-only URL
-9. Switch tabs: Police intel vs Therapist notes
+### Prerequisites
+- Node 20+, Python 3.11+
+- [Ollama](https://ollama.com) installed
+- MongoDB Atlas account (free)
 
-That's your demo. ✅
+### Quick Start
+
+```bash
+# 1. Clone
+git clone https://github.com/imarshbir/nova.git
+cd nova
+
+# 2. Start Ollama + pull model
+ollama serve
+ollama pull phi3        # ~2.3GB, needs 4GB free RAM
+                        # or: ollama pull mistral (better quality, needs 8GB)
+
+# 3. Backend
+cd backend
+python -m venv venv
+venv\Scripts\activate.bat          # Windows
+# source venv/bin/activate         # Mac/Linux
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+uvicorn main:app --reload --port 8000
+
+# 4. Frontend (new terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:3000**
+
+### Environment Variables
+
+Copy `.env.example` to `backend/.env`:
+
+```env
+MONGO_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/?retryWrites=true&w=majority
+DB_NAME=nova_db
+OLLAMA_URL=http://localhost:11434
+OLLAMA_MODEL=phi3
+```
+
+---
+
+## API Reference
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/sessions` | Create new session |
+| `GET`  | `/sessions` | List all sessions |
+| `DELETE` | `/sessions/{id}` | Delete session |
+| `POST` | `/chat` | Send message → get reply + analysis |
+| `POST` | `/transcribe` | Voice → text (Whisper) |
+| `GET`  | `/report/{id}` | Full intelligence report |
+| `POST` | `/report/{id}/share` | Generate 24h share link |
+| `GET`  | `/admin/stats` | Platform statistics |
+
+Interactive docs: **http://localhost:8000/docs**
+
+---
+
+## Privacy & Ethics
+
+- **Local LLM** — conversation never sent to OpenAI or any cloud AI service
+- **User consent** — reports only generated and shared with explicit user action
+- **No profiling** — no user accounts, no tracking, no ads
+- **Data control** — users can delete any session permanently at any time
+- **Crisis safety** — emergency helpline (iCall: 9152987821) always visible in chat
+
+---
+
+## Built For
+
+**Eclipse Hackathon 2026** — *"Technology for Social Good"*
+
+Nova was built in response to a real gap: most trauma victims never receive coordinated support from both mental health professionals and legal authorities. Nova is the bridge — a single conversation that generates both a therapist brief and a police intelligence report, with the user in full control.
+
+---
+
+## Team
+
+Built with 🌿 by **Arshbir** — Eclipse Hackathon 2026
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
