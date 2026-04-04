@@ -2,7 +2,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from bson import ObjectId
 import os
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb+srv://arshbir:arshbir123@arshbir.9pulohe.mongodb.net/?retryWrites=true&w=majority&appName=arshbir")
+MONGO_URI = os.getenv("MONGO_URI", "mongo_link")
 DB_NAME   = os.getenv("DB_NAME", "nova_db")
 
 client = AsyncIOMotorClient(MONGO_URI)
